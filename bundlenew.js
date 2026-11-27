@@ -20,6 +20,7 @@ var concurrentTilts = 0;
 var concurrentQuakes = 0;
 var singleEvent = false;
 var singleEventType = "";
+var concurrentAftershocks = 0;
 
 var _ = window,
     raf = (function(){
@@ -909,32 +910,33 @@ World.prototype = {
 		var quakeType = Math.random();
 		var quakeType2 = Math.random();
 		concurrentQuakes++;
+		concurrentAftershocks++;
 		var shake = function(){
 			wld.boxes.forEach(function(b){
 				if(b !== wld.pf && b !== wld.hero){
 					if(quakeType < 0.2) {
-						b.vX = rd(-100 * concurrentQuakes, 100 * concurrentQuakes);
-						shakingIntensity = 16 * concurrentQuakes;
+						b.vX = rd(-100 * concurrentQuakes / concurrentAftershocks, 100 * concurrentQuakes / concurrentAftershocks);
+						shakingIntensity = 16 * concurrentQuakes / concurrentAftershocks;
 					} else if(quakeType > 0.2 && quakeType < 0.4) {
-						b.vX = rd(-50 * concurrentQuakes, 50 * concurrentQuakes);
-						shakingIntensity = 8 * concurrentQuakes;
+						b.vX = rd(-50 * concurrentQuakes / concurrentAftershocks, 50 * concurrentQuakes / concurrentAftershocks);
+						shakingIntensity = 8 * concurrentQuakes / concurrentAftershocks;
 					} else if(quakeType > 0.4 && quakeType < 0.6) {
-						b.vX = rd(-25 * concurrentQuakes, 25 * concurrentQuakes);
-						shakingIntensity = 4 * concurrentQuakes;
+						b.vX = rd(-25 * concurrentQuakes / concurrentAftershocks, 25 * concurrentQuakes / concurrentAftershocks);
+						shakingIntensity = 4 * concurrentQuakes / concurrentAftershocks;
 					} else if(quakeType > 0.6 && quakeType < 0.8) {
-						b.vX = rd(-12 * concurrentQuakes, 12 * concurrentQuakes);
-						shakingIntensity = 2 * concurrentQuakes;
+						b.vX = rd(-12 * concurrentQuakes / concurrentAftershocks, 12 * concurrentQuakes / concurrentAftershocks);
+						shakingIntensity = 2 * concurrentQuakes / concurrentAftershocks;
 					} else if(quakeType > 0.8 && quakeType < 1) {
 						if(quakeType2 < 0.25) {
-							b.vX = rd(-Math.floor(Math.random() * 151  * concurrentQuakes, Math.floor(Math.random() * 151 * concurrentQuakes)));
+							b.vX = rd(-Math.floor(Math.random() * 151  * concurrentQuakes / concurrentAftershocks, Math.floor(Math.random() * 151 * concurrentQuakes / concurrentAftershocks)));
 						} else if(quakeType2 > 0.25 && quakeType2 < 0.5) {
-							b.vX = rd(Math.floor(Math.random() * 151 * concurrentQuakes, -Math.floor(Math.random() * 151 * concurrentQuakes)));
+							b.vX = rd(Math.floor(Math.random() * 151 * concurrentQuakes / concurrentAftershocks, -Math.floor(Math.random() * 151 * concurrentQuakes / concurrentAftershocks)));
 						} else if(quakeType2 > 0.5 && quakeType2 < 0.75) {
-							b.vX = rd(-Math.floor(Math.random() * 151 * concurrentQuakes, -Math.floor(Math.random() * 151 * concurrentQuakes)));
+							b.vX = rd(-Math.floor(Math.random() * 151 * concurrentQuakes / concurrentAftershocks, -Math.floor(Math.random() * 151 * concurrentQuakes / concurrentAftershocks)));
 						} else if(quakeType2 > 0.75) {
-							b.vX = rd(Math.floor(Math.random() * 151 * concurrentQuakes, Math.floor(Math.random() * 151 * concurrentQuakes)));
+							b.vX = rd(Math.floor(Math.random() * 151 * concurrentQuakes / concurrentAftershocks, Math.floor(Math.random() * 151 * concurrentQuakes / concurrentAftershocks)));
 						}
-						shakingIntensity = (1 + Math.floor(Math.random() * 21 * concurrentQuakes));
+						shakingIntensity = (1 + Math.floor(Math.random() * 21 * concurrentQuakes / concurrentAftershocks));
 					}
 				}
 			});
@@ -951,17 +953,20 @@ World.prototype = {
 		to(function(){
 			wld.shake = false;
 			if(shakingIntensity == 16) {
-				wld.hero.say('Phe' + 'w'.repeat(3 + Math.floor(Math.random() * 5 * concurrentQuakes)));
+				wld.hero.say('Phe' + 'w'.repeat(3 + Math.floor(Math.random() * 5 * concurrentQuakes / concurrentAftershocks)));
 			} else if(shakingIntensity == 8) {
-				wld.hero.say('Phe' + 'w'.repeat(2 + Math.floor(Math.random() * 3 * concurrentQuakes)));
+				wld.hero.say('Phe' + 'w'.repeat(2 + Math.floor(Math.random() * 3 * concurrentQuake / concurrentAftershockss)));
 			} else if(shakingIntensity == 4) {
-				wld.hero.say('Phe' + 'w'.repeat(1 + Math.floor(Math.random() * 2 * concurrentQuakes)));
+				wld.hero.say('Phe' + 'w'.repeat(1 + Math.floor(Math.random() * 2 * concurrentQuakes / concurrentAftershocks)));
 			} else if(shakingIntensity == 2) {
-				wld.hero.say('Phe' + 'w'.repeat(1 + Math.floor(Math.random() * 1 * concurrentQuakes)));
+				wld.hero.say('Phe' + 'w'.repeat(1 + Math.floor(Math.random() * 1 * concurrentQuakes / concurrentAftershocks)));
 			} else {
-				wld.hero.say('Whe' + 'w'.repeat(1 + Math.floor(Math.random() * 2 * concurrentQuakes)) + ', the aftershocks are over now');
+				wld.hero.say('Whe' + 'w'.repeat(1 + Math.floor(Math.random() * 2 * concurrentQuakes / concurrentAftershocks)) + ', the aftershocks are over now');
 			}
 			concurrentQuakes--;
+			setTimeout(() -> {
+				concurrentAftershocks--;
+			}, 10000);
 			shakingIntensity = 8;
 		}, t * 1000);
 	},

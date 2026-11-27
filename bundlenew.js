@@ -964,7 +964,7 @@ World.prototype = {
 				wld.hero.say('Whe' + 'w'.repeat(1 + Math.floor(Math.random() * 2 * concurrentQuakes / concurrentAftershocks)) + ', the aftershocks are over now');
 			}
 			concurrentQuakes--;
-			setTimeout(() -> {
+			setTimeout(() => {
 				concurrentAftershocks--;
 			}, 10000);
 			shakingIntensity = 8;

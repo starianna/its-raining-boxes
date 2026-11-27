@@ -899,7 +899,7 @@ World.prototype = {
 			quakeExclams = 0;
 			concurrentQuakes--;
 			setTimeout(() => {
-				if(Math.random() < 0.1) {
+				if(Math.random() < 0.1 && !wld.hero.dead) {
 					wld.aftershock();
 				}
 			}, 3000);
@@ -1068,6 +1068,9 @@ World.prototype = {
 		for(var t = 0 ; t < 400 ; t += s){
 			to(show, t);
 			to(hide, t + s / 2);
+		}
+		if(Math.random() <= 0.006535947712418301) {
+			wld.hero.die();
 		}
 		setTimeout(() => {
 			if(P.inverted) {

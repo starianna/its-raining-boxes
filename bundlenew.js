@@ -21,6 +21,10 @@ var concurrentQuakes = 0;
 var singleEvent = false;
 var singleEventType = "";
 var concurrentAftershocks = 0;
+var activeThunderstorm = false;
+var TstormExclams = 0;
+var OsInTStorm = 0;
+var concurrentTStorms = 0;
 
 var _ = window,
     raf = (function(){
@@ -1124,6 +1128,39 @@ World.prototype = {
 			setTimeout(() => { wld.hero.say('yeah, I guess you\'re lucky then') }, 11000);
 			console.warn(e)
 		}
+	},
+	thunderStorm: function(){
+		TstormExclams += Math.floor(Math.random() * 4);
+		OsInTStorm += Math.floor(Math.random() * 4);
+		wld.hero.say('THUNDERST' + 'O'.repeat(1 + OsInTStorm) + 'RM' + '!'.repeat(TstormExclams));
+		concurrentTStorms++;
+		var xs = [];
+		for(var i = 0 ; i < 1 ; i++){
+			for(var x = 0 ; x < P.w ; x += rd(40, 80)){
+				xs.push(x);
+			}
+		}
+
+		shuffle(xs);
+
+		for(var i = 0, t = 3 ; i < xs.length ; i++, t += 1.2){
+			to((function(){
+				return function(){
+					wld.thunder();
+				}
+			})(xs[i]), t * 1050);
+		}
+
+		to(function(){
+			concurrentTStorms--;
+			if(concurrentTStorms < 1) {
+				wld.hero.say('Yikes');
+				OsInTStorm = 0;
+				TstormExclams = 0;
+			} else {
+				wld.hero.say('Too much thunder' + '!'.repeat(Math.floor(Math.random() * 7)));
+			}
+		}, t * 1000 + 1000);
 	}
 };
 
@@ -2513,7 +2550,7 @@ PlayScenario.prototype = {
 			if(this.nextEvent <= 0){
 				if(Math.random() > 0.008) {
 					if(!singleEvent) {
-						var t = rp(['quake', 'flood', 'boxStorm', 'tilt']);
+						var t = rp(['quake', 'flood', 'boxStorm', 'tilt', 'thunderStorm']);
 						wld[t].call(wld);
 					} else {
 						if(singleEventType == "quake") {
@@ -2528,12 +2565,16 @@ PlayScenario.prototype = {
 						if(singleEventType == "tilt") {
 							wld.tilt();
 						}
+						if(singleEventType == "thunderStorm") {
+							wld.thunderStorm();
+						}
 					}
 				} else {
 					wld.quake();
 					wld.flood();
 					wld.boxStorm();
 					wld.tilt();
+					wld.thunderStorm();
 				}
 				this.nextEvent = Math.floor(Math.random() * 41);
 			}

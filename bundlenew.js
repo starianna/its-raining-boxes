@@ -955,7 +955,7 @@ World.prototype = {
 			if(shakingIntensity == 16) {
 				wld.hero.say('Phe' + 'w'.repeat(3 + Math.floor(Math.random() * 5 * concurrentQuakes / concurrentAftershocks)));
 			} else if(shakingIntensity == 8) {
-				wld.hero.say('Phe' + 'w'.repeat(2 + Math.floor(Math.random() * 3 * concurrentQuake / concurrentAftershockss)));
+				wld.hero.say('Phe' + 'w'.repeat(2 + Math.floor(Math.random() * 3 * concurrentQuakes / concurrentAftershockss)));
 			} else if(shakingIntensity == 4) {
 				wld.hero.say('Phe' + 'w'.repeat(1 + Math.floor(Math.random() * 2 * concurrentQuakes / concurrentAftershocks)));
 			} else if(shakingIntensity == 2) {

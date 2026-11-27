@@ -896,9 +896,72 @@ World.prototype = {
 				wld.hero.say('Whe' + 'w'.repeat(1 + Math.floor(Math.random() * 3 * concurrentQuakes)) + ', this shaking almost killed me');
 			}
 			quakeExclams = 0;
+			concurrentQuakes--;
 			setTimeout(() => {
-				concurrentQuakes--;
+				if(Math.random() < 0.1) {
+					wld.aftershock();
+				}
 			}, 3000);
+			shakingIntensity = 8;
+		}, t * 1000);
+	},
+	aftershock: function(){
+		var quakeType = Math.random();
+		var quakeType2 = Math.random();
+		concurrentQuakes++;
+		var shake = function(){
+			wld.boxes.forEach(function(b){
+				if(b !== wld.pf && b !== wld.hero){
+					if(quakeType < 0.2) {
+						b.vX = rd(-100 * concurrentQuakes, 100 * concurrentQuakes);
+						shakingIntensity = 16 * concurrentQuakes;
+					} else if(quakeType > 0.2 && quakeType < 0.4) {
+						b.vX = rd(-50 * concurrentQuakes, 50 * concurrentQuakes);
+						shakingIntensity = 8 * concurrentQuakes;
+					} else if(quakeType > 0.4 && quakeType < 0.6) {
+						b.vX = rd(-25 * concurrentQuakes, 25 * concurrentQuakes);
+						shakingIntensity = 4 * concurrentQuakes;
+					} else if(quakeType > 0.6 && quakeType < 0.8) {
+						b.vX = rd(-12 * concurrentQuakes, 12 * concurrentQuakes);
+						shakingIntensity = 2 * concurrentQuakes;
+					} else if(quakeType > 0.8 && quakeType < 1) {
+						if(quakeType2 < 0.25) {
+							b.vX = rd(-Math.floor(Math.random() * 151  * concurrentQuakes, Math.floor(Math.random() * 151 * concurrentQuakes)));
+						} else if(quakeType2 > 0.25 && quakeType2 < 0.5) {
+							b.vX = rd(Math.floor(Math.random() * 151 * concurrentQuakes, -Math.floor(Math.random() * 151 * concurrentQuakes)));
+						} else if(quakeType2 > 0.5 && quakeType2 < 0.75) {
+							b.vX = rd(-Math.floor(Math.random() * 151 * concurrentQuakes, -Math.floor(Math.random() * 151 * concurrentQuakes)));
+						} else if(quakeType2 > 0.75) {
+							b.vX = rd(Math.floor(Math.random() * 151 * concurrentQuakes, Math.floor(Math.random() * 151 * concurrentQuakes)));
+						}
+						shakingIntensity = (1 + Math.floor(Math.random() * 21 * concurrentQuakes));
+					}
+				}
+			});
+		};
+		quakeExclams += Math.floor(Math.random() * 4);
+		wld.hero.say('Aftershock' + '!'.repeat(quakeExclams));
+
+		to(function(){
+			wld.shake = true;
+		}, 2000);
+		for(var t = 2 ; t < 5 ; t += .2){
+			to(shake, t * 1000);
+		}
+		to(function(){
+			wld.shake = false;
+			if(shakingIntensity == 16) {
+				wld.hero.say('Phe' + 'w'.repeat(3 + Math.floor(Math.random() * 5 * concurrentQuakes)));
+			} else if(shakingIntensity == 8) {
+				wld.hero.say('Phe' + 'w'.repeat(2 + Math.floor(Math.random() * 3 * concurrentQuakes)));
+			} else if(shakingIntensity == 4) {
+				wld.hero.say('Phe' + 'w'.repeat(1 + Math.floor(Math.random() * 2 * concurrentQuakes)));
+			} else if(shakingIntensity == 2) {
+				wld.hero.say('Phe' + 'w'.repeat(1 + Math.floor(Math.random() * 1 * concurrentQuakes)));
+			} else {
+				wld.hero.say('Whe' + 'w'.repeat(1 + Math.floor(Math.random() * 2 * concurrentQuakes)) + ', the aftershocks are over now');
+			}
+			concurrentQuakes--;
 			shakingIntensity = 8;
 		}, t * 1000);
 	},
